@@ -2,8 +2,13 @@
 # Each gatherer is wrapped so a failure to collect metadata cannot block
 # or break saving the object.
 
-# Packages listed in the header when loaded; everything else goes in the appendix.
-.checkpoint_key_pkgs <- c(
+#' Packages named in checkpoint headers
+#'
+#' Loaded packages in this list are named under "Key packages" in a
+#' checkpoint's `.md`; every other loaded package goes in the appendix.
+#'
+#' @export
+checkpoint_key_pkgs <- c(
   # single-cell
   "Seurat", "SeuratObject", "hdf5r", "harmony", "SoupX", "DoubletFinder", "UCell",
   "CellChat", "nichenetr", "presto",
@@ -54,10 +59,15 @@ parse_line_ranges <- function(spec) {
   paste(runs, collapse = ", ")
 }
 
-# Reads the lines named by spec. With script, reads that file (all lines when
-# spec is NULL); otherwise reads the script focused in the editor (RStudio, or
-# Positron through its rstudioapi shim).
-# Returns a list(script, spec, code) or NULL if unavailable.
+#' Read script lines to record
+#'
+#' @param spec Lines to read: dash ranges (`"1-14,18-20"`), R-style ranges
+#'   (`"c(1:10,12:40)"`) or a numeric vector.
+#' @param script Path to read from; all lines when `spec` is `NULL`. Without it,
+#'   reads the script focused in the editor (RStudio, or Positron through its
+#'   rstudioapi shim).
+#' @return `list(script, spec, code)`, or `NULL` when no lines can be read.
+#' @export
 capture_script_lines <- function(spec, script = NULL) {
   tryCatch({
     if (!is.null(script)) {
@@ -84,7 +94,14 @@ capture_script_lines <- function(spec, script = NULL) {
   }, error = function(e) NULL)
 }
 
-# Collects environment, git, and session facts. Never errors.
+#' Collect provenance for a saved result
+#'
+#' Never errors; a fact that cannot be collected is `NA`.
+#'
+#' @return A list: `timestamp`, `user`, `host`, `r_version`, `platform`,
+#'   `script` (the file focused in the editor), `packages` (named versions of
+#'   loaded packages) and `git` (short commit and number of modified files).
+#' @export
 capture_provenance <- function() {
   prov <- list(
     timestamp = format(Sys.time(), "%Y-%m-%d %H:%M:%S"),
@@ -305,7 +322,7 @@ render_checkpoint_md <- function(path, name, version, obj,
   if (!is.na(prov$git))    add("- Git commit:    ", prov$git)
   add("- R version:     ", prov$r_version)
   add("- Platform:      ", prov$platform)
-  key <- prov$packages[names(prov$packages) %in% .checkpoint_key_pkgs]
+  key <- prov$packages[names(prov$packages) %in% checkpoint_key_pkgs]
   if (length(key) > 0) {
     add("- Key packages:  ",
         paste(sprintf("%s %s", names(key), key), collapse = ", "))

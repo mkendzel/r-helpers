@@ -2,7 +2,15 @@
 # (see checkpoint_meta.R). Saved as .qs2 (qs2 package); older .rds checkpoints still load.
 checkpoint_ext <- "\\.(qs2|rds)$"
 
-# Version numbers present for `name` in `dir`, ascending, read from the filenames
+#' Version numbers saved for a checkpoint
+#'
+#' Read from the filenames in `dir`, so a moved or deleted version cannot shift
+#' the numbering.
+#'
+#' @param name Checkpoint name; files are named `<name>_vNN.qs2`.
+#' @param dir Folder holding the checkpoints.
+#' @return Integer vector, ascending; empty when none exist.
+#' @export
 checkpoint_versions <- function(name, dir = "data/checkpoints") {
   files <- list.files(dir, pattern = paste0("^", name, "_v\\d+", checkpoint_ext))
   if (length(files) == 0) return(integer(0))
@@ -15,13 +23,27 @@ checkpoint_path <- function(name, version, dir = "data/checkpoints") {
   paths[file.exists(paths)][1]
 }
 
-# lines:     lines to record in the .md, e.g. "1-30" or c(1:30)
-# script:    path to the script to record in the .md. With lines = NULL the whole
-#            script is recorded; otherwise only the given lines. Without script,
-#            lines are read from the script focused in the RStudio/Positron editor.
-# version:   version number to save as; NULL for one past the highest on disk
-# overwrite: replace `version` if it already exists
-# nthreads:  cores used to compress the file
+#' Save a versioned checkpoint
+#'
+#' Saves `obj` to `<dir>/<name>_vNN.qs2` and writes a `.md` beside it recording
+#' what the object contains, when and where it was made, and the code that made
+#' it. A failure to write the `.md` gives a warning and never stops the save.
+#'
+#' @param obj Object to save.
+#' @inheritParams checkpoint_versions
+#' @param dir Folder to save into; created if missing.
+#' @param lines Lines to record in the `.md`, e.g. `"1-30"` or `c(1:30)`.
+#' @param script Path to the script to record in the `.md`. With `lines = NULL`
+#'   the whole script is recorded; otherwise only the given lines. Without
+#'   `script`, lines are read from the script focused in the RStudio/Positron
+#'   editor.
+#' @param notes Text added to the `.md` under "Key decisions".
+#' @param version Version number to save as; `NULL` for one past the highest on
+#'   disk.
+#' @param overwrite Replace `version` if it already exists.
+#' @param nthreads Cores used to compress the file.
+#' @return The path of the saved file, invisibly.
+#' @export
 save_checkpoint <- function(obj, name, dir = "data/checkpoints",
                             lines = NULL, script = NULL, notes = NULL,
                             version = NULL, overwrite = FALSE, nthreads = 8) {
@@ -65,7 +87,13 @@ save_checkpoint <- function(obj, name, dir = "data/checkpoints",
   invisible(path)
 }
 
-# version: "latest" or a version number
+#' Load a checkpoint
+#'
+#' @inheritParams checkpoint_versions
+#' @param version `"latest"` or a version number.
+#' @param nthreads Cores used to read the file.
+#' @return The saved object.
+#' @export
 load_checkpoint <- function(name, version = "latest", dir = "data/checkpoints",
                             nthreads = 8) {
   existing <- checkpoint_versions(name, dir)
@@ -88,6 +116,13 @@ load_checkpoint <- function(name, version = "latest", dir = "data/checkpoints",
   if (grepl("\\.qs2$", path)) qs2::qs_read(path, nthreads = nthreads) else readRDS(path)
 }
 
+#' List saved checkpoints
+#'
+#' @param name Checkpoint name; `NULL` lists every checkpoint in `dir`.
+#' @inheritParams checkpoint_versions
+#' @return A data.frame with one row per file: `file`, `version`, `size_mb`,
+#'   `saved`, and `doc` (whether a `.md` exists). `NULL` when there are none.
+#' @export
 list_checkpoints <- function(name = NULL, dir = "data/checkpoints") {
   pattern <- paste0(if (is.null(name)) "" else paste0("^", name), "_v\\d+", checkpoint_ext)
   files <- sort(list.files(dir, pattern = pattern, full.names = TRUE))
