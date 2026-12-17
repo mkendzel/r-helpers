@@ -8,8 +8,9 @@ capture_provenance()
 }
 \value{
 A list: \code{timestamp}, \code{user}, \code{host}, \code{r_version}, \code{platform},
-\code{script} (the file focused in the editor), \code{packages} (named versions of
-loaded packages) and \code{git} (short commit and number of modified files).
+\code{script} (the script being run, found as in \code{\link[=save_checkpoint]{save_checkpoint()}}),
+\code{packages} (named versions of loaded packages) and \code{git} (short commit and
+number of modified files).
 }
 \description{
 Never errors; a fact that cannot be collected is \code{NA}.

@@ -1,19 +1,24 @@
 Package: rhelpers
 Title: Shared Helper Functions for Suthar Lab Analysis Pipelines
-Version: 0.1.0
+Version: 0.2.0
 Authors@R: person("mkendzel", role = c("aut", "cre"),
                   email = "mkendzel@users.noreply.github.com")
-Description: Versioned checkpoints for pipeline objects. Each checkpoint is
-    saved with a Markdown file recording what the object contains, the code
-    that made it, and the package versions and git commit in use.
+Description: Versioned checkpoints for long pipeline runs. Each checkpoint is
+    saved with a Markdown record of what it is, the choices that made it,
+    what changed since its previous version, and how to recreate it: an exact
+    copy of the script, the input checkpoints, the git commit and the package
+    versions in use.
 License: file LICENSE
 Encoding: UTF-8
 Imports:
     methods,
     qs2,
-    utils
+    tools,
+    utils,
+    yaml
 Suggests:
     DESeq2,
+    knitr,
     rstudioapi,
     SeuratObject,
     SummarizedExperiment

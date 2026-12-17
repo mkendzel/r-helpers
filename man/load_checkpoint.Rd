@@ -24,5 +24,12 @@ load_checkpoint(
 The saved object.
 }
 \description{
-Load a checkpoint
+The checkpoint is recorded as an input of any checkpoint saved later in the
+same run.
+}
+\details{
+To recreate an older checkpoint with the input versions it was made from,
+pin them: with \code{options(rhelpers.pin = list(seurat_qc = 2))},
+\code{load_checkpoint("seurat_qc")} loads v02 instead of the latest version.
+\code{\link[=checkpoint_recipe]{checkpoint_recipe()}} prints the pins for a checkpoint.
 }

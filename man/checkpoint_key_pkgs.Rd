@@ -3,7 +3,7 @@
 \docType{data}
 \name{checkpoint_key_pkgs}
 \alias{checkpoint_key_pkgs}
-\title{Packages named in checkpoint headers}
+\title{Packages named in checkpoint records}
 \format{
 An object of class \code{character} of length 26.
 }
@@ -11,7 +11,8 @@ An object of class \code{character} of length 26.
 checkpoint_key_pkgs
 }
 \description{
-Loaded packages in this list are named under "Key packages" in a
-checkpoint's \code{.md}; every other loaded package goes in the appendix.
+Loaded packages in this list are named in a checkpoint's \code{.md} header and
+"Recreate" section, and changes to their versions are listed under
+"Changes". Every loaded package is listed at the bottom of the \code{.md}.
 }
 \keyword{datasets}

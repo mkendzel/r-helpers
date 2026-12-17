@@ -10,7 +10,7 @@ save_checkpoint(
   dir = "data/checkpoints",
   lines = NULL,
   script = NULL,
-  notes = NULL,
+  notes,
   version = NULL,
   overwrite = FALSE,
   nthreads = 8
@@ -23,14 +23,16 @@ save_checkpoint(
 
 \item{dir}{Folder to save into; created if missing.}
 
-\item{lines}{Lines to record in the \code{.md}, e.g. \code{"1-30"} or \code{c(1:30)}.}
+\item{lines}{Lines of the script to show in the record, e.g. \code{"1-30"} or
+\code{c(1:30)}. Optional: the whole script is always copied.}
 
-\item{script}{Path to the script to record in the \code{.md}. With \code{lines = NULL}
-the whole script is recorded; otherwise only the given lines. Without
-\code{script}, lines are read from the script focused in the RStudio/Positron
-editor.}
+\item{script}{Path of the script that made \code{obj}. Optional: found
+automatically.}
 
-\item{notes}{Text added to the \code{.md} under "Key decisions".}
+\item{notes}{Required. What this checkpoint is and the choices that made it,
+e.g. \code{"Merged Seurat after QC: nFeature > 200, percent.mt < 10"}. On later
+versions, add why it changed. Written as Markdown; each element of a
+character vector becomes a paragraph.}
 
 \item{version}{Version number to save as; \code{NULL} for one past the highest on
 disk.}
@@ -43,7 +45,42 @@ disk.}
 The path of the saved file, invisibly.
 }
 \description{
-Saves \code{obj} to \verb{<dir>/<name>_vNN.qs2} and writes a \code{.md} beside it recording
-what the object contains, when and where it was made, and the code that made
-it. A failure to write the \code{.md} gives a warning and never stops the save.
+Saves \code{obj} to \verb{<dir>/<name>_vNN.qs2} and writes a \code{.md} record beside it,
+so that anyone, years later, can see what the checkpoint is, how it was
+made, and how it differs from its other versions. A failure to write the
+record gives a warning and never stops the save.
+}
+\details{
+Everything in the record except \code{notes} is collected automatically:
+\itemize{
+\item the script that called \code{save_checkpoint()}, found automatically, with an
+exact copy kept in \verb{<dir>/_scripts/} (one copy per distinct version of the
+script), plus copies of any uncommitted \code{.R} files in the git repository;
+\item the checkpoints read with \code{\link[=load_checkpoint]{load_checkpoint()}} during the run (its inputs);
+\item a summary of the object, and for Seurat objects the settings of each step
+recorded in it;
+\item the git commit, R version and package versions.
+}
+
+From the second version on, the record lists what changed since the
+previous version: the object summary, Seurat step settings, inputs, script
+lines (as a diff) and package versions.
+}
+\section{Missing notes}{
+
+The object is always saved first, so no work is lost. Then:
+\itemize{
+\item Run line by line in the console: you are asked for the notes.
+\item Run as a whole script (Positron's Run button, \code{source()}, Rscript,
+knitr): the run carries on. When it finishes, an error lists every
+checkpoint saved without notes and the \code{\link[=annotate_checkpoint]{annotate_checkpoint()}} call that
+adds them; Rscript exits with status 1.
+}
+}
+
+\examples{
+\dontrun{
+save_checkpoint(seu, "seurat_qc",
+  notes = "Merged Seurat after QC: nFeature > 200, percent.mt < 10")
+}
 }

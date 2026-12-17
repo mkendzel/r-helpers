@@ -13,7 +13,8 @@ list_checkpoints(name = NULL, dir = "data/checkpoints")
 }
 \value{
 A data.frame with one row per file: \code{file}, \code{version}, \code{size_mb},
-\code{saved}, and \code{doc} (whether a \code{.md} exists). \code{NULL} when there are none.
+\code{saved}, \code{doc} (whether a \code{.md} exists) and \code{notes} (the start of the
+notes, or \code{"(undocumented)"}). \code{NULL} when there are none.
 }
 \description{
 List saved checkpoints
